@@ -111,4 +111,4 @@ def main(page: ft.Page):
         ], horizontal_alignment=ft.CrossAxisAlignment.CENTER)
     )
 
-ft.run(main, view=ft.AppView.WEB_BROWSER, port=int(os.environ.get("PORT", 8080)))
+ft.app(target=main, view=ft.AppView.WEB_BROWSER, port=int(os.environ.get("PORT", 8080)), host="0.0.0.0")
