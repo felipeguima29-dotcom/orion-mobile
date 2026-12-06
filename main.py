@@ -1,6 +1,6 @@
 import flet as ft
 import os
-import urllib.parse
+import json
 from google import genai
 from google.genai import types
 
@@ -24,8 +24,9 @@ def main(page: ft.Page):
         **comandos_salvos
     }
 
-    # AUDIO DA VOZ - ESSE QUE FAZ ELE FALAR NO IPHONE
-    audio_voz = ft.Audio(src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", autoplay=False)
+    # AUDIO - PRECISA ESTAR NO OVERLAY PRA TOCAR NO IPHONE
+    audio_voz = ft.Audio(src="", autoplay=False)
+    page.overlay.append(audio_voz)
 
     orbe = ft.Container(
         width=140, height=140,
@@ -49,13 +50,19 @@ def main(page: ft.Page):
     def falar(texto):
         resposta.value = texto
         page.update()
-        # FAZ ELE FALAR DE VERDADE NO CELULAR
+        # FALA DE VERDADE USANDO A VOZ DO PRÓPRIO IPHONE
         try:
-            texto_curto = texto[:180]
-            link = f"https://translate.google.com/translate_tts?ie=UTF-8&q={urllib.parse.quote(texto_curto)}&tl=pt&client=tw-ob"
-            audio_voz.src = link
-            audio_voz.update()
-            audio_voz.play()
+            texto_js = json.dumps(texto)
+            page.run_javascript(f"""
+                try {{
+                    speechSynthesis.cancel();
+                    var msg = new SpeechSynthesisUtterance({texto_js});
+                    msg.lang = 'pt-BR';
+                    msg.rate = 1.0;
+                    msg.pitch = 1.0;
+                    speechSynthesis.speak(msg);
+                }} catch(e) {{}}
+            """)
         except:
             pass
 
@@ -84,7 +91,7 @@ def main(page: ft.Page):
             return
         try:
             r = client.models.generate_content(
-                model="gemini-3.8-flash",
+                model="gemini-1.5-flash",
                 contents=comando,
                 config=types.GenerateContentConfig(
                     system_instruction=f"Você é o {NOME}, versão móvel do Orion, criado pelo {CRIADOR}. Você acompanha ele fora de casa o dia inteiro. Responda em português do Brasil, frases curtas, direto, sem markdown, sem emoji."
