@@ -1,6 +1,7 @@
 import flet as ft
 import os
 import json
+import urllib.parse
 from google import genai
 from google.genai import types
 
@@ -18,11 +19,15 @@ def main(page: ft.Page):
 
     comandos_salvos = page.client_storage.get("comandos_mobile") or {}
     COMANDOS = {
-        "bom dia": "Bom dia, senhor. Aqui é o Orion Móbile, pronto.",
+        "bom dia": "Bom dia, senhor. Aqui é o Orion Móbile, pronto pra rua.",
         "quem te criou": f"Fui criado por você, {CRIADOR}, pra te acompanhar fora de casa.",
         "quem é você": f"Eu sou o {NOME}, a versão de rua do Orion do PC.",
         **comandos_salvos
     }
+
+    # AUDIO COM LINK VÁLIDO DESDE O COMEÇO - NÃO DÁ MAIS ERRO
+    audio_voz = ft.Audio(src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", autoplay=False)
+    page.overlay.append(audio_voz)
 
     orbe = ft.Container(
         width=140, height=140,
@@ -46,19 +51,19 @@ def main(page: ft.Page):
     def falar(texto):
         resposta.value = texto
         page.update()
-        # FALA DE VERDADE USANDO A VOZ DO PRÓPRIO IPHONE
+        # FALA DE VERDADE - VOZ DO GOOGLE VIA AUDIO
+        try:
+            texto_curto = texto[:200]
+            link = f"https://translate.google.com/translate_tts?ie=UTF-8&tl=pt-BR&client=tw-ob&q={urllib.parse.quote(texto_curto)}"
+            audio_voz.src = link
+            audio_voz.update()
+            audio_voz.play()
+        except Exception as e:
+            print(f"Erro voz: {e}")
+        # TENTA TAMBÉM A VOZ DO IPHONE
         try:
             texto_js = json.dumps(texto)
-            page.run_javascript(f"""
-                try {{
-                    speechSynthesis.cancel();
-                    var msg = new SpeechSynthesisUtterance({texto_js});
-                    msg.lang = 'pt-BR';
-                    msg.rate = 1.0;
-                    msg.pitch = 1.0;
-                    speechSynthesis.speak(msg);
-                }} catch(e) {{}}
-            """)
+            page.run_javascript(f"speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance({texto_js}))")
         except:
             pass
 
@@ -98,7 +103,7 @@ def main(page: ft.Page):
             falar(f"Erro: {ex}")
 
     def ouvir(e):
-        falar("Aperta o microfone do teclado, senhor. Estou te ouvindo.")
+        falar("Aperta o microfone do teclado e fala, senhor. Estou te ouvindo.")
         entrada.focus()
 
     campo_palavra = ft.TextField(hint_text="Quando eu falar... ex: me lembra", border_color="#0ea5e9")
