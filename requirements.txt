@@ -1,2 +1,3 @@
 flet
 google-genai
+gunicorn
