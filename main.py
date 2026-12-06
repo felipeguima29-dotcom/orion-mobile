@@ -25,8 +25,7 @@ def main(page: ft.Page):
     }
 
     # AUDIO DA VOZ - ESSE QUE FAZ ELE FALAR NO IPHONE
-    audio_voz = ft.Audio(autoplay=False)
-    page.overlay.append(audio_voz)
+    audio_voz = ft.Audio(src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", autoplay=False)
 
     orbe = ft.Container(
         width=140, height=140,
