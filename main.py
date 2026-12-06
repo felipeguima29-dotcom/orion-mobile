@@ -87,7 +87,7 @@ def main(page: ft.Page):
             return
         try:
             r = client.models.generate_content(
-                model="gemini-3.5-flashlite",
+                model="gemini-3.5-flash-lite",
                 contents=comando,
                 config=types.GenerateContentConfig(
                     system_instruction=f"Você é o {NOME}, versão móvel do Orion, criado pelo {CRIADOR}. Você acompanha ele fora de casa o dia inteiro. Responda em português do Brasil, frases curtas, direto, sem markdown, sem emoji."
