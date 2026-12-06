@@ -18,7 +18,7 @@ def main(page: ft.Page):
 
     comandos_salvos = page.client_storage.get("comandos_mobile") or {}
     COMANDOS = {
-        "bom dia": "Bom dia, senhor. Aqui é o Orion Móbile, pronto pra rua.",
+        "bom dia": "Bom dia, senhor. Aqui é o Orion Móbile, pronto.",
         "quem te criou": f"Fui criado por você, {CRIADOR}, pra te acompanhar fora de casa.",
         "quem é você": f"Eu sou o {NOME}, a versão de rua do Orion do PC.",
         **comandos_salvos
@@ -87,7 +87,7 @@ def main(page: ft.Page):
             return
         try:
             r = client.models.generate_content(
-                model="gemini-1.5-flash",
+                model="gemini-3.5-flashlite",
                 contents=comando,
                 config=types.GenerateContentConfig(
                     system_instruction=f"Você é o {NOME}, versão móvel do Orion, criado pelo {CRIADOR}. Você acompanha ele fora de casa o dia inteiro. Responda em português do Brasil, frases curtas, direto, sem markdown, sem emoji."
@@ -98,7 +98,7 @@ def main(page: ft.Page):
             falar(f"Erro: {ex}")
 
     def ouvir(e):
-        falar("Aperta o microfone do teclado e fala, senhor. Estou te ouvindo.")
+        falar("Aperta o microfone do teclado, senhor. Estou te ouvindo.")
         entrada.focus()
 
     campo_palavra = ft.TextField(hint_text="Quando eu falar... ex: me lembra", border_color="#0ea5e9")
