@@ -1,5 +1,6 @@
 import flet as ft
 import os
+import urllib.parse
 from google import genai
 from google.genai import types
 
@@ -23,6 +24,10 @@ def main(page: ft.Page):
         **comandos_salvos
     }
 
+    # AUDIO DA VOZ - ESSE QUE FAZ ELE FALAR NO IPHONE
+    audio_voz = ft.Audio(autoplay=False)
+    page.overlay.append(audio_voz)
+
     orbe = ft.Container(
         width=140, height=140,
         bgcolor="#0ea5e9",
@@ -38,17 +43,20 @@ def main(page: ft.Page):
     )
 
     entrada = ft.TextField(
-        hint_text="Digite ou toque no microfone pra falar...",
+        hint_text="Digite ou use o microfone do teclado...",
         expand=True, border_color="#0ea5e9", border_radius=20
     )
 
     def falar(texto):
         resposta.value = texto
         page.update()
-        # FAZ ELE FALAR EM VOZ ALTA
+        # FAZ ELE FALAR DE VERDADE NO CELULAR
         try:
-            limpo = texto.replace("'", "").replace('"', "").replace("\n", " ")
-            page.run_javascript(f"speechSynthesis.cancel(); let u = new SpeechSynthesisUtterance('{limpo}'); u.lang='pt-BR'; u.rate=1.0; speechSynthesis.speak(u);")
+            texto_curto = texto[:180]
+            link = f"https://translate.google.com/translate_tts?ie=UTF-8&q={urllib.parse.quote(texto_curto)}&tl=pt&client=tw-ob"
+            audio_voz.src = link
+            audio_voz.update()
+            audio_voz.play()
         except:
             pass
 
@@ -88,24 +96,8 @@ def main(page: ft.Page):
             falar(f"Erro: {ex}")
 
     def ouvir(e):
-        # Liga o microfone do celular e escuta
-        falar("Pode falar, estou ouvindo...")
-        try:
-            page.run_javascript("""
-                let rec = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
-                rec.lang = 'pt-BR';
-                rec.onresult = function(e) {
-                    let texto = e.results[0][0].transcript;
-                    // Joga o texto pro campo e aperta enviar
-                    let inputs = document.querySelectorAll('input');
-                    if(inputs.length > 0){ inputs[0].value = texto; inputs[0].dispatchEvent(new Event('input', {bubbles:true})); inputs[0].dispatchEvent(new Event('change', {bubbles:true})); }
-                    // Salva pra o Python ler - truque: coloca no titulo
-                    document.title = 'OUVIDO:' + texto;
-                };
-                rec.start();
-            """)
-        except:
-            falar("Seu navegador não deixou usar o microfone, senhor. Libera a permissão.")
+        falar("Aperta o microfone do teclado e fala, senhor. Estou te ouvindo.")
+        entrada.focus()
 
     campo_palavra = ft.TextField(hint_text="Quando eu falar... ex: me lembra", border_color="#0ea5e9")
     campo_resposta = ft.TextField(hint_text="Eu respondo... ex: Pode deixar", border_color="#0ea5e9")
