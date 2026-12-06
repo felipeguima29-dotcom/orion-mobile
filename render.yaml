@@ -1,0 +1,9 @@
+services:
+    - type: web
+    name: orion-mobile
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: flet run --web --port $PORT main.py
+    envVars:
+            - key: GEMINI_API_KEY
+        sync: false
