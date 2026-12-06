@@ -24,10 +24,6 @@ def main(page: ft.Page):
         **comandos_salvos
     }
 
-    # AUDIO - PRECISA ESTAR NO OVERLAY PRA TOCAR NO IPHONE
-    audio_voz = ft.Audio(src="", autoplay=False)
-    page.overlay.append(audio_voz)
-
     orbe = ft.Container(
         width=140, height=140,
         bgcolor="#0ea5e9",
